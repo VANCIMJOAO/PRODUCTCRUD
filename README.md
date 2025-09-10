@@ -332,4 +332,4 @@ Para dúvidas sobre execução ou arquitetura:
 2. Consultar documentação Swagger
 3. Executar testes para validar ambiente
 
-**Aplicação testada e funcionando em ambiente Ubuntu 22.04 com Java 17**
+**Aplicação testada e funcionando em ambiente Ubuntu 22.04+ com Java 17+**
