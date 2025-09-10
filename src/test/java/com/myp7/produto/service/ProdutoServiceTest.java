@@ -33,17 +33,14 @@ class ProdutoServiceTest {
     private ProdutoService produtoService;
 
     private Produto produto;
-    private ProdutoEmbalagem embalagem1;
-    private ProdutoEmbalagem embalagem2;
 
     @BeforeEach
     void setUp() {
         produto = new Produto("Notebook Test", "TEST-001", new BigDecimal("2500.00"), 10);
         produto.setId(1L);
         
-        embalagem1 = new ProdutoEmbalagem("Caixa Original", "1");
-        embalagem2 = new ProdutoEmbalagem("Embalagem Proteção", "1");
-        
+        ProdutoEmbalagem embalagem1 = new ProdutoEmbalagem("Caixa Original", "1");
+        ProdutoEmbalagem embalagem2 = new ProdutoEmbalagem("Embalagem Proteção", "1");
         produto.adicionarEmbalagem(embalagem1);
         produto.adicionarEmbalagem(embalagem2);
     }
@@ -144,20 +141,25 @@ class ProdutoServiceTest {
         Produto produtoAtualizado = new Produto("Notebook Atualizado", "TEST-002", 
                                               new BigDecimal("3000.00"), 15);
         
+        // Mock para findById retornar o produto original
         when(produtoRepository.findById(1L)).thenReturn(Optional.of(produto));
-        when(produtoRepository.save(any(Produto.class))).thenReturn(produto);
+        
+        // Mock para save retornar o produto após modificação
+        when(produtoRepository.save(any(Produto.class))).thenAnswer(invocation -> {
+            Produto produtoSalvo = invocation.getArgument(0);
+            return produtoSalvo; // Retorna o produto já modificado
+        });
 
         // Act
         Produto resultado = produtoService.atualizar(1L, produtoAtualizado);
 
         // Assert
-        assertNotNull(resultado);
         assertEquals("Notebook Atualizado", resultado.getDescricao());
         assertEquals("TEST-002", resultado.getCodigofabricante());
         assertEquals(new BigDecimal("3000.00"), resultado.getPreco());
         assertEquals(Integer.valueOf(15), resultado.getEstoque());
         verify(produtoRepository).findById(1L);
-        verify(produtoRepository).save(produto);
+        verify(produtoRepository).save(any(Produto.class));
     }
 
     @Test

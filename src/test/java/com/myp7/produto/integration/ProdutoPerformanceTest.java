@@ -3,6 +3,7 @@ package com.myp7.produto.integration;
 import com.myp7.produto.entity.Produto;
 import com.myp7.produto.entity.ProdutoEmbalagem;
 import com.myp7.produto.repository.ProdutoRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +29,11 @@ class ProdutoPerformanceTest {
     @Autowired
     private ProdutoRepository produtoRepository;
 
+    @BeforeEach
+    void setUp() {
+        produtoRepository.deleteAll(); // Limpar dados antes de cada teste
+    }
+
     @Test
     @Transactional
     void deveInserirMuitosProdutosRapidamente() {
@@ -47,10 +53,13 @@ class ProdutoPerformanceTest {
         }
         
         produtoRepository.saveAll(produtos);
+        produtoRepository.flush(); // Garantir que foi persistido
         stopWatch.stop();
 
         // Assert
-        assertEquals(quantidadeProdutos, produtoRepository.count());
+        long totalProdutos = produtoRepository.count();
+        assertEquals(quantidadeProdutos, totalProdutos, "Quantidade de produtos inseridos deve ser exata");
+        
         System.out.println("Tempo para inserir " + quantidadeProdutos + 
                           " produtos: " + stopWatch.getTotalTimeMillis() + "ms");
         
@@ -90,5 +99,6 @@ class ProdutoPerformanceTest {
             produtos.add(produto);
         }
         produtoRepository.saveAll(produtos);
+        produtoRepository.flush();
     }
 }

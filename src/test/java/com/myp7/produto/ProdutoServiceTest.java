@@ -40,7 +40,6 @@ class ProdutoServiceTest {
     @Test
     void deveCriarProdutoComSucesso() {
         // Arrange
-        when(produtoRepository.existsByDescricaoIgnoreCase(anyString())).thenReturn(false);
         when(produtoRepository.save(any(Produto.class))).thenReturn(produto);
 
         // Act

@@ -39,6 +39,9 @@ public class ProdutoService {
     }
 
     public Produto criar(Produto produto) {
+        if (produtoRepository.existsByDescricaoIgnoreCase(produto.getDescricao())) {
+            throw new IllegalArgumentException("Já existe um produto com esta descrição");
+        }
         return produtoRepository.save(produto);
     }
 
@@ -46,8 +49,10 @@ public class ProdutoService {
         return produtoRepository.findById(id)
             .map(p -> {
                 p.setDescricao(in.getDescricao());
+                p.setCodigofabricante(in.getCodigofabricante());
                 p.setPreco(in.getPreco());
                 p.setEstoque(in.getEstoque());
+                p.setEmbalagens(in.getEmbalagens());
                 return produtoRepository.save(p);
             })
             .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
