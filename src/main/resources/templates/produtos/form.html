@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produto - Formulário</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0,123,255,0.3);
+        }
+        .error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .input-error {
+            border-color: #dc3545 !important;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+        .form-actions {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .required {
+            color: #dc3545;
+        }
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+        .embalagens-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .embalagem-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${produto.id != null ? '✏️ Editar Produto' : '➕ Novo Produto'}"></h1>
+        
+        <form th:action="${produto.id != null ? '/produtos/' + produto.id : '/produtos'}" 
+              th:object="${produto}" 
+              method="post">
+            
+            <!-- Campo ID (hidden quando editando) -->
+            <input type="hidden" th:field="*{id}" th:if="${produto.id != null}">
+            
+            <!-- Primeira linha: Descrição e Código Fabricante -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="descricao">Descrição <span class="required">*</span></label>
+                    <input type="text" 
+                           th:field="*{descricao}" 
+                           th:classappend="${#fields.hasErrors('descricao')} ? 'input-error' : ''"
+                           placeholder="Digite a descrição do produto"
+                           maxlength="45">
+                    <div class="help-text">Entre 3 e 45 caracteres</div>
+                    <div class="error" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="codigofabricante">Código Fabricante</label>
+                    <input type="text" 
+                           th:field="*{codigofabricante}" 
+                           th:classappend="${#fields.hasErrors('codigofabricante')} ? 'input-error' : ''"
+                           placeholder="Código do fabricante"
+                           maxlength="45">
+                    <div class="help-text">Até 45 caracteres (opcional)</div>
+                    <div class="error" th:if="${#fields.hasErrors('codigofabricante')}" th:errors="*{codigofabricante}"></div>
+                </div>
+            </div>
+            
+            <!-- Segunda linha: Preço e Estoque -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="preco">Preço (R$) <span class="required">*</span></label>
+                    <input type="number" 
+                           th:field="*{preco}" 
+                           th:classappend="${#fields.hasErrors('preco')} ? 'input-error' : ''"
+                           placeholder="0.00"
+                           step="0.01"
+                           min="0.01">
+                    <div class="help-text">Valor deve ser positivo</div>
+                    <div class="error" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="estoque">Quantidade em Estoque <span class="required">*</span></label>
+                    <input type="number" 
+                           th:field="*{estoque}" 
+                           th:classappend="${#fields.hasErrors('estoque')} ? 'input-error' : ''"
+                           placeholder="0"
+                           min="0">
+                    <div class="help-text">Não pode ser negativo</div>
+                    <div class="error" th:if="${#fields.hasErrors('estoque')}" th:errors="*{estoque}"></div>
+                </div>
+            </div>
+            
+            <!-- Seção de Embalagens -->
+            <div class="embalagens-section">
+                <h3>📦 Embalagens do Produto</h3>
+                <div id="embalagens-container">
+                    <div class="embalagem-item" th:each="embalagem, iterStat : *{embalagens}">
+                        <input type="hidden" th:field="*{embalagens[__${iterStat.index}__].idProdutoEmbalagem}">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label th:for="'embalagens' + ${iterStat.index} + '.tipoembalagem'">Tipo de Embalagem</label>
+                                <input type="text" 
+                                       th:field="*{embalagens[__${iterStat.index}__].tipoembalagem}"
+                                       placeholder="Ex: Caixa, Blister, Saco Plástico"
+                                       maxlength="45">
+                            </div>
+                            <div class="form-group">
+                                <label th:for="'embalagens' + ${iterStat.index} + '.quantidade'">Quantidade</label>
+                                <input type="text" 
+                                       th:field="*{embalagens[__${iterStat.index}__].quantidade}"
+                                       placeholder="Ex: 1, 2 unidades"
+                                       maxlength="45">
+                            </div>
+                            <div class="form-group" style="flex: 0 0 auto; align-self: end;">
+                                <button type="button" class="btn btn-danger" onclick="removerEmbalagem(this)">❌ Remover</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn btn-info" onclick="adicionarEmbalagem()">➕ Adicionar Embalagem</button>
+            </div>
+            
+            <!-- Ações -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <span th:text="${produto.id != null ? '💾 Atualizar' : '💾 Salvar'}"></span>
+                </button>
+                <a href="/produtos" class="btn btn-secondary">❌ Cancelar</a>
+                </div>
+        </form>
+        
+        <!-- Informações adicionais se editando -->
+        <div th:if="${produto.id != null}" style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; font-size: 12px; color: #666;">
+            <strong>Informações do Produto:</strong><br>
+            ID: <span th:text="${produto.id}"></span><br>
+            Criado em: <span th:text="${#temporals.format(produto.dataCriacao, 'dd/MM/yyyy HH:mm')}"></span><br>
+            <span th:if="${produto.dataAtualizacao != null}">
+                Última atualização: <span th:text="${#temporals.format(produto.dataAtualizacao, 'dd/MM/yyyy HH:mm')}"></span>
+            </span>
+        </div>
+    </div>
+
+    <script>
+        let embalagemCount = /*[[${produto.embalagens != null ? produto.embalagens.size() : 0}]]*/ 0;
+
+        function adicionarEmbalagem() {
+            const container = document.getElementById('embalagens-container');
+            const div = document.createElement('div');
+            div.className = 'embalagem-item';
+            
+            div.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="embalagens${embalagemCount}.tipoembalagem">Tipo de Embalagem</label>
+                        <input type="text" 
+                               name="embalagens[${embalagemCount}].tipoembalagem"
+                               id="embalagens${embalagemCount}.tipoembalagem"
+                               placeholder="Ex: Caixa, Blister, Saco Plástico"
+                               maxlength="45">
+                    </div>
+                    <div class="form-group">
+                        <label for="embalagens${embalagemCount}.quantidade">Quantidade</label>
+                        <input type="text" 
+                               name="embalagens[${embalagemCount}].quantidade"
+                               id="embalagens${embalagemCount}.quantidade"
+                               placeholder="Ex: 1, 2 unidades"
+                               maxlength="45">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 auto; align-self: end;">
+                        <button type="button" class="btn btn-danger" onclick="removerEmbalagem(this)">❌ Remover</button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            embalagemCount++;
+        }
+
+        function removerEmbalagem(button) {
+            button.closest('.embalagem-item').remove();
+        }
+
+        // Adicionar pelo menos uma embalagem se for produto novo
+        document.addEventListener('DOMContentLoaded', function() {
+            if (embalagemCount === 0) {
+                adicionarEmbalagem();
+            }
+        });
+    </script>
+</body>
+</html>
