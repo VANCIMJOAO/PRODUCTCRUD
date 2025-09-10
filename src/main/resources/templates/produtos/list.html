@@ -122,11 +122,34 @@
         
         <!-- Formulário de busca -->
         <div class="busca-container">
-            <form method="get" action="/produtos">
-                <input type="text" name="descricao" placeholder="Buscar por descrição..." 
-                       th:value="${descricaoFiltro}" />
-                <button type="submit" class="btn btn-primary">🔍 Buscar</button>
-                <a href="/produtos" class="btn btn-primary">📋 Mostrar Todos</a>
+            <form method="get" action="/produtos" id="formBusca">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <input type="text" 
+                               name="descricao" 
+                               id="inputBusca"
+                               placeholder="Buscar por descrição..." 
+                               th:value="${descricaoFiltro}" 
+                               style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">🔍 Buscar</button>
+                    <button type="button" class="btn btn-primary" onclick="limparFiltro()" 
+                            th:style="${descricaoFiltro != null and !descricaoFiltro.isEmpty()} ? '' : 'display: none;'">
+                        🗑️ Limpar
+                    </button>
+                    <a href="/produtos" class="btn btn-primary">📋 Todos</a>
+                </div>
+                
+                <!-- Indicador de filtro ativo -->
+                <div th:if="${descricaoFiltro != null and !descricaoFiltro.isEmpty()}" 
+                     style="margin-top: 10px; padding: 8px; background-color: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 4px;">
+                    <small>
+                        <strong>Filtro ativo:</strong> 
+                        <span style="background-color: #fff; padding: 2px 6px; border-radius: 3px; font-family: monospace;"
+                              th:text="'&quot;' + ${descricaoFiltro} + '&quot;'"></span>
+                        <span th:text="'(' + ${produtos.size()} + ' resultado' + (${produtos.size()} == 1 ? '' : 's') + ' encontrado' + (${produtos.size()} == 1 ? '' : 's') + ')'"></span>
+                    </small>
+                </div>
             </form>
         </div>
         
@@ -212,5 +235,45 @@
            <a href="/swagger-ui/index.html" target="_blank">Documentação API</a>
        </div>
    </div>
+
+   <script>
+       // Função para limpar o filtro
+       function limparFiltro() {
+           document.getElementById('inputBusca').value = '';
+           window.location.href = '/produtos';
+       }
+
+       // Busca em tempo real com debounce (opcional - descomente para ativar)
+       /*
+       let timeoutId;
+       document.getElementById('inputBusca').addEventListener('input', function() {
+           clearTimeout(timeoutId);
+           timeoutId = setTimeout(() => {
+               const valor = this.value.trim();
+               if (valor.length > 2 || valor.length === 0) {
+                   // Só busca se tiver mais de 2 caracteres ou estiver vazio
+                   const url = valor ? `/produtos?descricao=${encodeURIComponent(valor)}` : '/produtos';
+                   window.location.href = url;
+               }
+           }, 800); // Aguarda 800ms após parar de digitar
+       });
+       */
+
+       // Foco automático no campo de busca (melhoria UX)
+       document.addEventListener('DOMContentLoaded', function() {
+           const inputBusca = document.getElementById('inputBusca');
+           if (inputBusca && !inputBusca.value) {
+               inputBusca.focus();
+           }
+       });
+
+       // Atalho de teclado Ctrl+F para focar no campo de busca
+       document.addEventListener('keydown', function(e) {
+           if (e.ctrlKey && e.key === 'f') {
+               e.preventDefault();
+               document.getElementById('inputBusca').focus();
+           }
+       });
+   </script>
 </body>
 </html>
