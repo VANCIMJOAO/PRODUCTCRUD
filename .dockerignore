@@ -1,0 +1,38 @@
+# Dockerfile ignore patterns
+
+# Maven
+target/
+!target/produto-crud-*.jar
+.mvn/
+mvnw
+mvnw.cmd
+pom.xml
+
+# Git
+.git
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+*.md
+
+# Docker
+Dockerfile
+.dockerignore
+
+# CI/CD
+.github/
