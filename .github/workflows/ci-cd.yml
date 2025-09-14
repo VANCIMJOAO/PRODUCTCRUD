@@ -150,73 +150,26 @@ jobs:
     - name: 🔒 OWASP Dependency Check
       run: ./mvnw dependency-check:check || true
 
-  deploy-staging:
-    name: 🚀 Deploy to Staging
+  summary:
+    name: ✅ Build Summary
     runs-on: ubuntu-latest
-    needs: [test, build, code-quality]
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    environment:
-      name: staging
-      url: ${{ steps.deploy.outputs.webapp-url }}
-    
-    steps:
-    - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
-
-    - name: 📦 Download JAR artifact
-      uses: actions/download-artifact@v4
-      with:
-        name: produto-crud-app
-        path: ./target
-
-    - name: 🚀 Deploy to Staging
-      id: deploy
-      run: |
-        echo "🚀 Deploying to staging environment..."
-        echo "✅ Application deployed successfully!"
-        echo "webapp-url=https://produto-crud-staging.herokuapp.com" >> $GITHUB_OUTPUT
-
-  deploy-production:
-    name: 🎯 Deploy to Production
-    runs-on: ubuntu-latest
-    needs: [deploy-staging]
-    if: github.ref == 'refs/heads/master'
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.webapp-url }}
-    
-    steps:
-    - name: 📥 Checkout Repository
-      uses: actions/checkout@v4
-
-    - name: 📦 Download JAR artifact
-      uses: actions/download-artifact@v4
-      with:
-        name: produto-crud-app
-        path: ./target
-
-    - name: 🎯 Deploy to Production
-      id: deploy
-      run: |
-        echo "🎯 Deploying to production environment..."
-        echo "✅ Production deployment completed!"
-        echo "webapp-url=https://produto-crud.herokuapp.com" >> $GITHUB_OUTPUT
-
-  notify:
-    name: 📧 Notify Deployment Status
-    runs-on: ubuntu-latest
-    needs: [deploy-production]
+    needs: [test, build, code-quality, security-scan]
     if: always()
     
     steps:
-    - name: 📧 Notify Success
-      if: ${{ needs.deploy-production.result == 'success' }}
+    - name: � Pipeline Summary
       run: |
-        echo "✅ Pipeline completed successfully!"
-        echo "🎉 Application deployed to production"
-
-    - name: 📧 Notify Failure
-      if: ${{ needs.deploy-production.result == 'failure' }}
-      run: |
-        echo "❌ Pipeline failed!"
-        echo "🔧 Check logs for details"
+        echo "🚀 CI/CD Pipeline Completed!"
+        echo ""
+        echo "📋 Results:"
+        echo "  🧪 Tests: ${{ needs.test.result }}"
+        echo "  🏗️ Build: ${{ needs.build.result }}"
+        echo "  � Code Quality: ${{ needs.code-quality.result }}"
+        echo "  🔒 Security: ${{ needs.security-scan.result }}"
+        echo ""
+        if [ "${{ needs.test.result }}" == "success" ] && [ "${{ needs.build.result }}" == "success" ]; then
+          echo "✅ Application is ready for deployment!"
+          echo "📦 JAR artifact available for download"
+        else
+          echo "❌ Pipeline failed - check logs for details"
+        fi

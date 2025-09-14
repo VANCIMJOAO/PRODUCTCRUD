@@ -48,7 +48,6 @@ Este projeto implementa um pipeline completo de **Integração Contínua** e **D
 | **🏗️ Build** | Compilação e geração do JAR executável | [![Build](https://img.shields.io/badge/Build-Success-brightgreen.svg)](#) |
 | **🔍 Quality** | Análise de qualidade (SpotBugs, Checkstyle, JaCoCo) | [![Quality](https://img.shields.io/badge/Quality-A-brightgreen.svg)](#) |
 | **🔒 Security** | Verificação de vulnerabilidades (OWASP) | [![Security](https://img.shields.io/badge/Security-Verified-brightgreen.svg)](#) |
-| **🚀 Deploy** | Deploy automático para staging/production | [![Deploy](https://img.shields.io/badge/Deploy-Auto-blue.svg)](#) |
 
 ### 📊 Ferramentas de Qualidade
 
@@ -62,10 +61,10 @@ Este projeto implementa um pipeline completo de **Integração Contínua** e **D
 
 1. **Trigger**: Push/PR na branch `master`
 2. **Testes**: Execução completa da suíte de testes
-3. **Build**: Geração do artefato JAR
+3. **Build**: Geração do artefato JAR (disponível para download)
 4. **Qualidade**: Análise estática e relatórios
 5. **Segurança**: Verificação de dependências
-6. **Deploy**: Deployment automático por ambiente
+6. **Resumo**: Status consolidado de todas as etapas
 
 ### 📈 Métricas Atuais
 
@@ -73,7 +72,7 @@ Este projeto implementa um pipeline completo de **Integração Contínua** e **D
 - ✅ **Cobertura**: ~85% das linhas de código
 - ✅ **Build**: < 3 minutos
 - ✅ **Zero vulnerabilidades** críticas
-- ✅ **Deploy automático** habilitado
+- ✅ **JAR pronto** para deploy manual
 
 ## ✅ Funcionalidades
 
